@@ -21,9 +21,11 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
 });
 
 function formatDate(value: string | null) {
-  if (!value) return "No date";
+  if (!value) return "No date yet";
   const date = new Date(`${value}T00:00:00`);
-  return Number.isNaN(date.getTime()) ? "No date" : dateFormatter.format(date);
+  return Number.isNaN(date.getTime())
+    ? "No date yet"
+    : dateFormatter.format(date);
 }
 
 function dueMeta(project: Project) {
@@ -57,8 +59,12 @@ export default function DashboardPage() {
   const [email, setEmail] = useState("");
   const [userId, setUserId] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [formOpen, setFormOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<ProjectStatus | "all">("all");
+  const [search, setSearch] = useState("");
   const [deleted, setDeleted] = useState<Project | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -91,19 +97,15 @@ export default function DashboardPage() {
         if (!active) return;
 
         if (projectsError) {
-          setError("Projects could not be loaded. Refresh to try again.");
+          setLoadFailed(true);
           setProjects([]);
           return;
         }
 
         setProjects(sortProjects((data ?? []) as Project[]));
-      } catch (loadError) {
+      } catch {
         if (!active) return;
-        setError(
-          loadError instanceof Error
-            ? loadError.message
-            : "Something went wrong while loading your workspace.",
-        );
+        setLoadFailed(true);
         setProjects([]);
       }
     }
@@ -113,7 +115,7 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [loadAttempt, router]);
 
   useEffect(() => {
     return () => {
@@ -256,87 +258,76 @@ export default function DashboardPage() {
       )
     : 0;
   const initial = email ? email.charAt(0).toUpperCase() : "";
+  const visibleProjects = list.filter((project) => {
+    const matchesStatus =
+      activeFilter === "all" || project.status === activeFilter;
+    const matchesSearch = project.name
+      .toLocaleLowerCase()
+      .includes(search.trim().toLocaleLowerCase());
+    return matchesStatus && matchesSearch;
+  });
+
+  function retryLoad() {
+    setError(null);
+    setLoadFailed(false);
+    setProjects(null);
+    setLoadAttempt((attempt) => attempt + 1);
+  }
 
   return (
-    <div className="min-h-dvh bg-cream">
-      <header className="border-b border-line/70">
-        <div className="mx-auto flex h-[76px] max-w-[1180px] items-center justify-between px-5 sm:px-8 lg:px-10">
-          <Logo />
-          <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2.5 sm:flex">
-              <span className="grid size-7 place-items-center rounded-full border border-line bg-cream-deep/50 text-[10.5px] font-semibold text-wine">
-                {initial || "L"}
-              </span>
-              <span className="hidden max-w-[190px] truncate text-[12.5px] text-muted md:block">
-                {email || "Loading…"}
-              </span>
-            </div>
-            <span className="hidden h-4 w-px bg-line sm:block" />
-            <button
-              className="rounded-md text-[12.5px] font-medium text-ink-soft transition hover:text-wine focus-visible:ring-2 focus-visible:ring-wine/25 disabled:opacity-60"
-              disabled={signingOut}
-              onClick={handleSignOut}
-              type="button"
-            >
-              {signingOut ? "Signing out…" : "Sign out"}
-            </button>
-          </div>
+    <div className="workspace-shell min-h-dvh">
+      <aside className="workspace-rail">
+        <div className="rail-brand"><Logo /></div>
+        <span className="rail-caption">YOUR STUDIO</span>
+        <a aria-current="page" className="rail-link rail-link-active" href="/dashboard">
+          <BoardIcon /> Projects <span className="rail-count">{loading ? "—" : list.length}</span>
+        </a>
+        <div className="rail-note">
+          <span className="rail-note-mark"><StarMark className="size-3.5" /></span>
+          <span>Good work<br />takes shape here.</span>
         </div>
-      </header>
-
-      <main className="mx-auto max-w-[1180px] px-5 pb-16 pt-11 sm:px-8 lg:px-10 lg:pt-14">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="flex items-baseline gap-3 text-[40px] font-medium leading-none tracking-[-0.045em] text-ink sm:text-[46px]">
-              Client projects
-              <span className="text-[12.5px] font-normal tabular-nums tracking-normal text-muted">
-                {loading ? "—" : String(list.length).padStart(2, "0")}
-              </span>
-            </h1>
-            <p className="mt-4 max-w-[520px] text-[14px] leading-6 text-ink-soft/80">
-              Every engagement in the studio, from first sketch to final
-              handoff.
-            </p>
-          </div>
-
-          <button
-            className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-[9px] bg-wine px-4 text-[12.5px] font-medium text-cream shadow-[inset_0_1px_0_rgb(255_255_255/0.16),0_12px_26px_-18px_rgb(127_1_31/0.9)] transition hover:bg-wine-deep active:translate-y-px focus-visible:ring-2 focus-visible:ring-wine/30 focus-visible:ring-offset-2 focus-visible:ring-offset-cream sm:self-auto"
-            onClick={() => setFormOpen(true)}
-            type="button"
-          >
-            <PlusIcon />
-            New project
+        <div className="rail-account">
+          <span className="account-avatar">{initial || "L"}</span>
+          <span className="account-email" title={email}>{email || "Loading account…"}</span>
+          <button aria-label="Sign out" className="signout-icon" disabled={signingOut} onClick={handleSignOut} type="button">
+            <SignOutIcon />
           </button>
         </div>
+      </aside>
 
-        {loading ? (
-          <div className="mt-6 h-4 w-64 animate-pulse rounded-full bg-cream-deep/70" />
-        ) : (
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-wine" />
-              {inProgress} in progress
-            </span>
-            <span className="h-3 w-px bg-line" />
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-[#a08c78]" />
-              {planned} planned
-            </span>
-            <span className="h-3 w-px bg-line" />
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-sage" />
-              {shipped} shipped
-            </span>
-            {list.length > 0 ? (
-              <span className="ml-auto hidden items-center gap-2 lg:inline-flex">
-                Average progress
-                <span className="font-medium text-ink-soft">{average}%</span>
-              </span>
-            ) : null}
+      <main className="workspace-main">
+        <header className="mobile-topbar"><Logo /><button className="mobile-signout" disabled={signingOut} onClick={handleSignOut} type="button">{signingOut ? "Signing out…" : "Sign out"}</button></header>
+        <div className="dashboard-content">
+        <div className="dashboard-heading">
+          <div>
+            <h1>Client projects<span className="heading-count">{loading ? "—" : String(list.length).padStart(2, "0")}</span></h1>
+            <p>Every engagement, from first sketch to final handoff.</p>
           </div>
-        )}
+          <button className="primary-action" onClick={() => setFormOpen(true)} type="button"><PlusIcon /> New project</button>
+        </div>
 
-        {error ? (
+        <section aria-label="Project status overview" className="status-landscape">
+          <div className="landscape-heading">
+            <span>THE STUDIO, AT A GLANCE</span>
+            <span>{loading ? "Updating…" : `${list.length} ${list.length === 1 ? "engagement" : "engagements"}`}</span>
+          </div>
+          <div className="coastline" aria-hidden="true">
+            <svg viewBox="0 0 1000 120" preserveAspectRatio="none">
+              <path className="coast-planned" d="M0 75 C80 40 105 48 175 58 S290 94 365 66 470 36 540 53 655 91 720 62 840 32 910 51 970 76 1000 58 V120 H0Z" />
+              <path className="coast-active" d="M0 75 C80 40 105 48 175 58 S290 94 365 66 470 36 540 53 655 91 720 62 840 32 910 51 970 76 1000 58 L1000 120 H0Z" />
+              <path className="coast-line" d="M0 75 C80 40 105 48 175 58 S290 94 365 66 470 36 540 53 655 91 720 62 840 32 910 51 970 76 1000 58" />
+              <circle cx="178" cy="58" r="5" /><circle cx="540" cy="53" r="5" /><circle cx="910" cy="51" r="5" />
+            </svg>
+          </div>
+          <div className="landscape-stats">
+            <button className={`land-stat stat-active ${activeFilter === "in_progress" ? "stat-selected" : ""}`} onClick={() => setActiveFilter(activeFilter === "in_progress" ? "all" : "in_progress")} type="button"><span className="stat-dot" /><span className="stat-value">{loading ? "—" : inProgress}</span><span className="stat-label">In progress</span></button>
+            <button className={`land-stat stat-planned ${activeFilter === "planned" ? "stat-selected" : ""}`} onClick={() => setActiveFilter(activeFilter === "planned" ? "all" : "planned")} type="button"><span className="stat-dot" /><span className="stat-value">{loading ? "—" : planned}</span><span className="stat-label">Planned</span></button>
+            <button className={`land-stat stat-shipped ${activeFilter === "shipped" ? "stat-selected" : ""}`} onClick={() => setActiveFilter(activeFilter === "shipped" ? "all" : "shipped")} type="button"><span className="stat-dot" /><span className="stat-value">{loading ? "—" : shipped}</span><span className="stat-label">Shipped</span></button>
+            {list.length > 0 ? <div className="average-progress"><span>Studio average</span><strong>{average}%</strong></div> : null}
+          </div>
+        </section>
+
+        {error && !loadFailed ? (
           <div
             className="mt-6 flex items-start justify-between gap-4 rounded-[10px] border border-danger/20 bg-[#f9ece9] px-4 py-3 text-[12.5px] leading-5 text-[#8c322d]"
             role="alert"
@@ -353,14 +344,40 @@ export default function DashboardPage() {
           </div>
         ) : null}
 
-        <section aria-label="Projects" className="mt-8">
+        <section aria-label="Projects" className="projects-section">
+          <div className="projects-toolbar">
+            <h2>{activeFilter === "all" ? "All projects" : `${STATUS_META[activeFilter].label} projects`} <span>{loading ? "" : visibleProjects.length}</span></h2>
+            <label className="search-box"><SearchIcon /><input aria-label="Search projects" onChange={(event) => setSearch(event.target.value)} placeholder="Find a project" type="search" value={search} /></label>
+          </div>
           {loading ? (
             <TableSkeleton />
+          ) : loadFailed ? (
+            <div
+              className="mt-2 flex flex-col items-center rounded-[14px] border border-dashed border-line-strong/70 bg-paper/35 px-6 py-16 text-center"
+              role="alert"
+            >
+              <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-ink">
+                Projects didn’t load
+              </h2>
+              <p className="mt-2 max-w-[330px] text-[13px] leading-6 text-muted">
+                Your workspace could not be reached. Check your connection and
+                try again.
+              </p>
+              <button
+                className="mt-6 inline-flex min-h-11 items-center rounded-[8px] bg-wine px-4 text-[12.5px] font-medium text-cream transition hover:bg-wine-deep focus-visible:ring-2 focus-visible:ring-wine/30 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
+                onClick={retryLoad}
+                type="button"
+              >
+                Try again
+              </button>
+            </div>
           ) : list.length === 0 ? (
             <EmptyState onCreate={() => setFormOpen(true)} />
+          ) : visibleProjects.length === 0 ? (
+            <div className="no-results"><p>No projects match this view.</p><button onClick={() => { setActiveFilter("all"); setSearch(""); }} type="button">Clear filters</button></div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
+              <table className="project-table w-full table-fixed border-collapse">
                 <thead>
                   <tr className="border-b border-line-strong/70">
                     <th className="pb-3.5 text-left text-[12px] font-medium text-muted">
@@ -375,23 +392,23 @@ export default function DashboardPage() {
                     <th className="hidden w-[150px] pb-3.5 text-left text-[12px] font-medium text-muted lg:table-cell">
                       Due
                     </th>
-                    <th className="w-[36px] pb-3.5 sm:w-[44px]">
+                    <th className="w-[44px] pb-3.5">
                       <span className="sr-only">Actions</span>
                     </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {list.map((project) => {
+                  {visibleProjects.map((project) => {
                     const meta = STATUS_META[project.status];
                     const due = dueMeta(project);
 
                     return (
                       <tr
-                        className="group border-b border-line/80 transition-colors last:border-0 hover:bg-paper/55"
+                        className="project-row group border-b border-line/80 transition-colors last:border-0 hover:bg-paper/55"
                         key={project.id}
                       >
                         <td className="py-[19px] pr-3 align-middle sm:pr-5">
-                          <span className="text-[14.5px] font-medium tracking-[-0.01em] text-ink">
+                          <span className="block break-words text-[14.5px] font-medium tracking-[-0.01em] text-ink">
                             {project.name}
                           </span>
                           <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-muted lg:hidden">
@@ -420,7 +437,7 @@ export default function DashboardPage() {
 
                         <td className="hidden py-[19px] pr-5 align-middle lg:table-cell">
                           <div className="flex items-center gap-3">
-                            <span className="h-[5px] w-[124px] overflow-hidden rounded-full bg-cream-deep">
+                              <span className="progress-track h-[5px] w-[124px] overflow-hidden rounded-full bg-cream-deep">
                               <span
                                 className={`block h-full rounded-full ${meta.bar}`}
                                 style={{ width: `${project.progress}%` }}
@@ -446,7 +463,7 @@ export default function DashboardPage() {
                         <td className="py-[19px] text-right align-middle">
                           <button
                             aria-label={`Delete ${project.name}`}
-                            className="grid size-8 place-items-center rounded-full text-muted/70 transition hover:bg-wine/[0.06] hover:text-wine focus-visible:ring-2 focus-visible:ring-wine/25 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+                            className="grid size-11 place-items-center rounded-full text-muted/70 transition hover:bg-wine/[0.06] hover:text-wine focus-visible:ring-2 focus-visible:ring-wine/25"
                             onClick={() => deleteProject(project)}
                             type="button"
                           >
@@ -471,6 +488,7 @@ export default function DashboardPage() {
             <span className="hidden sm:inline">Statuses save automatically</span>
           </div>
         ) : null}
+        </div>
       </main>
 
       {formOpen ? (
@@ -519,7 +537,7 @@ function StatusSelect({
       />
       <select
         aria-label={`Status for ${project.name}`}
-        className={`h-8 cursor-pointer appearance-none rounded-full border py-0 pl-6 pr-7 text-[11.5px] font-medium leading-none outline-none transition hover:brightness-[0.985] focus-visible:ring-2 focus-visible:ring-wine/25 focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${meta.pill}`}
+        className={`h-11 cursor-pointer appearance-none rounded-full border py-0 pl-6 pr-7 text-[11.5px] font-medium leading-none outline-none transition hover:brightness-[0.985] focus-visible:ring-2 focus-visible:ring-wine/25 focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${meta.pill}`}
         onChange={(event) =>
           onChange(project, event.target.value as ProjectStatus)
         }
@@ -581,7 +599,7 @@ function EmptyState({ onCreate }: { onCreate: () => void }) {
         Add your first client project and it will show up here, ready to track.
       </p>
       <button
-        className="mt-6 inline-flex h-9 items-center gap-2 rounded-[8px] bg-wine px-3.5 text-[12px] font-medium text-cream transition hover:bg-wine-deep focus-visible:ring-2 focus-visible:ring-wine/30 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
+        className="mt-6 inline-flex h-11 items-center gap-2 rounded-[8px] bg-wine px-3.5 text-[12px] font-medium text-cream transition hover:bg-wine-deep focus-visible:ring-2 focus-visible:ring-wine/30 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
         onClick={onCreate}
         type="button"
       >
@@ -603,6 +621,32 @@ function PlusIcon() {
       viewBox="0 0 24 24"
     >
       <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function BoardIcon() {
+  return (
+    <svg aria-hidden="true" className="size-[17px]" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24">
+      <rect height="15" rx="2.5" width="18" x="3" y="4.5" />
+      <path d="M8 4.5v15M12 8h5M12 12h5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function SignOutIcon() {
+  return (
+    <svg aria-hidden="true" className="size-[16px]" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24">
+      <path d="M10 5H5.5A1.5 1.5 0 0 0 4 6.5v11A1.5 1.5 0 0 0 5.5 19H10M14 8l4 4-4 4M18 12H9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg aria-hidden="true" className="size-[15px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
+      <circle cx="10.8" cy="10.8" r="6.3" />
+      <path d="m15.5 15.5 4.2 4.2" strokeLinecap="round" />
     </svg>
   );
 }

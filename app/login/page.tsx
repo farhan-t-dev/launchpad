@@ -93,29 +93,29 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden bg-cream px-5 py-14">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(900px 520px at 50% -12%, #fcf7f0 0%, transparent 70%), radial-gradient(620px 420px at 88% 96%, rgba(127, 1, 31, 0.055) 0%, transparent 72%)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[46%] -translate-x-1/2 -translate-y-1/2"
-      >
-        <div className="size-[520px] rounded-full border border-wine/[0.07]" />
-        <div className="absolute left-1/2 top-1/2 size-[820px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-wine/[0.055]" />
-        <div className="absolute left-1/2 top-1/2 size-[1140px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-wine/[0.04]" />
-        <div className="absolute left-[86%] top-[12%] size-1.5 rounded-full bg-wine/30" />
-      </div>
+    <main className="auth-page">
+      <section className="auth-art" aria-label="Launchpad project workspace">
+        <div className="auth-art-top"><Logo large /></div>
+        <div className="auth-art-copy">
+          <h2>Make room<br />for good work.</h2>
+          <p>A little clarity goes a long way.</p>
+        </div>
+        <div aria-hidden="true" className="auth-map">
+          <svg viewBox="0 0 620 390" preserveAspectRatio="xMidYMid meet">
+            <path d="M25 202C58 133 116 133 171 154c45 17 63 58 111 49 45-8 56-66 104-71 58-7 76 52 123 46 42-5 52-50 88-69v254H25Z" />
+            <path className="map-cutout" d="M116 266c19-27 44-37 69-28 17 6 19 25 8 38-16 20-51 20-77-10Zm206-77c21-17 49-20 67-5 14 11 9 28-4 37-24 16-54 4-63-32Zm133 93c18-25 45-32 64-18 16 12 10 31-7 40-22 12-49 1-57-22Z" />
+            <path className="map-route" d="M30 204c87-45 117 85 202 37 79-44 110-101 177-39 67 63 112 4 186-40" />
+            <circle cx="229" cy="241" r="9" /><circle cx="409" cy="202" r="9" /><circle cx="535" cy="162" r="9" />
+          </svg>
+          <span className="auth-map-label">YOUR WORK, IN GOOD COMPANY</span>
+        </div>
+        <span className="auth-art-footer">Launchpad <span>·</span> Client project tracker</span>
+      </section>
 
-      <div className="relative w-full max-w-[420px]">
-        <div className="rounded-[20px] border border-line/90 bg-paper px-7 py-8 shadow-card sm:px-9 sm:py-10">
-          <div className="flex flex-col items-center text-center">
-            <Logo large />
+      <section className="auth-panel">
+        <div className="auth-form-wrap">
+          <div className="auth-mobile-brand"><Logo /></div>
+          <div className="auth-title">
             <h1 className="mt-7 text-[27px] font-semibold leading-tight tracking-[-0.035em] text-ink">
               {mode === "login" ? "Welcome back" : "Create your account"}
             </h1>
@@ -136,7 +136,7 @@ export default function LoginPage() {
               </label>
               <input
                 autoComplete="email"
-                className="h-11 w-full rounded-[10px] border border-line bg-[#fffcf7] px-3.5 text-[13.5px] text-ink shadow-[inset_0_1px_1px_rgb(42_32_27/0.03)] outline-none transition placeholder:text-muted/50 focus:border-wine/40 focus:ring-4 focus:ring-wine/[0.07]"
+                 className="h-11 w-full rounded-[10px] border border-line bg-[#fffcf7] px-3.5 text-[13.5px] text-ink shadow-[inset_0_1px_1px_rgb(42_32_27/0.03)] outline-none transition placeholder:text-[#68776a] focus:border-wine/40 focus:ring-4 focus:ring-wine/[0.07]"
                 id="email"
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@studio.com"
@@ -158,7 +158,7 @@ export default function LoginPage() {
                   autoComplete={
                     mode === "login" ? "current-password" : "new-password"
                   }
-                  className="h-11 w-full rounded-[10px] border border-line bg-[#fffcf7] px-3.5 pr-11 text-[13.5px] text-ink shadow-[inset_0_1px_1px_rgb(42_32_27/0.03)] outline-none transition placeholder:text-muted/50 focus:border-wine/40 focus:ring-4 focus:ring-wine/[0.07]"
+                   className="h-11 w-full rounded-[10px] border border-line bg-[#fffcf7] px-3.5 pr-11 text-[13.5px] text-ink shadow-[inset_0_1px_1px_rgb(42_32_27/0.03)] outline-none transition placeholder:text-[#68776a] focus:border-wine/40 focus:ring-4 focus:ring-wine/[0.07]"
                   id="password"
                   minLength={6}
                   onChange={(event) => setPassword(event.target.value)}
@@ -219,12 +219,9 @@ export default function LoginPage() {
               {mode === "login" ? "Create an account" : "Sign in"}
             </button>
           </div>
+          <p className="auth-footnote">A calmer way to keep client work moving.</p>
         </div>
-
-        <p className="mt-6 text-center text-[11.5px] tracking-[0.01em] text-muted/80">
-          A calmer way to keep client work moving.
-        </p>
-      </div>
+      </section>
     </main>
   );
 }

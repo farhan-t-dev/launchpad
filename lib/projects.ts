@@ -25,21 +25,21 @@ export const STATUS_META: Record<
 > = {
   planned: {
     label: "Planned",
-    dot: "bg-[#a08c78]",
-    pill: "border-[#dccbba] bg-[#f1e7dc] text-[#6c5848]",
-    bar: "bg-[#a08c78]",
+    dot: "bg-[#d4c600]",
+    pill: "border-[#e8d900] bg-[#fff9bc] text-[#574f00]",
+    bar: "bg-[#e1d000]",
   },
   in_progress: {
     label: "In progress",
-    dot: "bg-wine",
-    pill: "border-[#e8c9ce] bg-[#f5e3e5] text-wine",
-    bar: "bg-wine",
+    dot: "bg-[#68b943]",
+    pill: "border-[#b2db9a] bg-[#e5f5dc] text-[#245a36]",
+    bar: "bg-[#68b943]",
   },
   shipped: {
     label: "Shipped",
-    dot: "bg-sage",
-    pill: "border-[#d2decc] bg-sage-soft text-sage",
-    bar: "bg-sage",
+    dot: "bg-[#2b8ddd]",
+    pill: "border-[#aad7fb] bg-[#e1f2ff] text-[#145688]",
+    bar: "bg-[#2b8ddd]",
   },
 };
 

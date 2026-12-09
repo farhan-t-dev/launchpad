@@ -119,7 +119,7 @@ export function ProjectForm({ onClose, onCreate }: ProjectFormProps) {
             </label>
             <input
               autoFocus
-              className="h-11 w-full rounded-[10px] border border-line bg-[#fffcf7] px-3.5 text-[13.5px] text-ink shadow-[inset_0_1px_1px_rgb(42_32_27/0.03)] outline-none transition placeholder:text-muted/50 focus:border-wine/40 focus:ring-4 focus:ring-wine/[0.07]"
+              className="h-11 w-full rounded-[10px] border border-line bg-[#fffcf7] px-3.5 text-[13.5px] text-ink shadow-[inset_0_1px_1px_rgb(42_32_27/0.03)] outline-none transition placeholder:text-[#68776a] focus:border-wine/40 focus:ring-4 focus:ring-wine/[0.07]"
               id="project-name"
               maxLength={100}
               onChange={(event) => setName(event.target.value)}
