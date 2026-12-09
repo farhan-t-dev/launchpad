@@ -1,8 +1,16 @@
 # Launchpad
 
-A small client project tracker for a design studio. Sign in, add engagements, move them from **Planned** to **In progress** to **Shipped**, and keep an eye on progress and due dates.
+A focused workspace for a design studio to track client projects from kickoff through handoff. Search and filter engagements, update their status and progress, and keep upcoming due dates in view.
 
-Built with Next.js (App Router, TypeScript), Tailwind CSS, and Supabase (Auth + Postgres). Styled for a 1440×900 portfolio screenshot: cream paper, burgundy ink, Inter throughout.
+Built with Next.js (App Router, TypeScript), Tailwind CSS, and Supabase (Auth + Postgres). The interface pairs a garden-map-inspired status overview with a responsive project list.
+
+## Highlights
+
+- Scan planned, active, and shipped work at a glance.
+- Search projects and filter the list by status.
+- Update project status inline; create projects and undo accidental deletion.
+- Responsive dashboard and sign-in experience with keyboard and reduced-motion support.
+- Supabase row-level security scopes project data to the signed-in user.
 
 ## Stack
 
@@ -60,7 +68,7 @@ npm run dev
 3. In the Supabase **SQL Editor**, paste and run [`supabase/seed.sql`](supabase/seed.sql).
 4. Refresh the dashboard.
 
-The seed finds the `demo@example.com` user, clears their projects, and inserts six realistic sample projects with a mix of statuses and due dates. If it reports that no user exists, create the account first and run it again.
+The seed finds the `demo@example.com` user, **deletes that account’s existing projects**, and inserts six sample projects with a mix of statuses and due dates. Use it only for a demo account. If it reports that no user exists, create the account first and run it again.
 
 Sign back in with `demo@example.com` and the password you chose to take screenshots.
 
@@ -74,7 +82,7 @@ Sign back in with `demo@example.com` and the password you chose to take screensh
 4. Add them to Production (and Preview/Development if you want those deployments to work too).
 5. Click **Deploy**. If you add or change environment variables later, trigger a new deployment.
 
-The Vercel deployment uses the same Supabase project, so the demo account and seeded projects are already there. Optionally set the Supabase **Authentication → URL Configuration → Site URL** to your Vercel URL.
+The repository does not include a hosted backend or demo credentials. To publish a live demo, connect the deployment to your own Supabase project, create a demo account, and seed its sample data. Optionally set Supabase **Authentication → URL Configuration → Site URL** to your Vercel URL.
 
 ## How auth and data access work
 
@@ -87,11 +95,11 @@ The Vercel deployment uses the same Supabase project, so the demo account and se
 
 ```text
 app/
-  dashboard/page.tsx          Dashboard, table, inline status, delete/undo
+  dashboard/page.tsx          Workspace overview, searchable/filterable project list
   dashboard/project-form.tsx  New project drawer
-  login/page.tsx              Centered sign-in / sign-up card
+  login/page.tsx              Responsive sign-in / sign-up experience
   layout.tsx                  Inter font + metadata
-  globals.css                 Design tokens, dialog, range, motion
+  globals.css                 Design tokens, dashboard/auth layouts, dialog, motion
   page.tsx                    Root redirect
 components/
   logo.tsx
