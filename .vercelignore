@@ -1,0 +1,4 @@
+.impeccable/
+.playwright-mcp/
+*.tsbuildinfo
+AGENTS.md
